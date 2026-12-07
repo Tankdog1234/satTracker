@@ -1,7 +1,6 @@
 // main.h
 #ifndef MAIN_H
 #define MAIN_H
-
 #include <Arduino.h>
 
 #define ARRAY_LEN(arr) (sizeof(arr) / sizeof((arr)[0]))

@@ -1,7 +1,6 @@
 // stepperControl.h
 #ifndef STEPPER_CONTROL_H
 #define STEPPER_CONTROL_H
-
 #include <Arduino.h>
 
 #define GEAR_DRIVER 1 // Stepper motor
