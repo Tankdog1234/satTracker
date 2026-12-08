@@ -1,6 +1,6 @@
 // sampleSweep.h
-#ifndef STEPPER_CONTROL_H
-#define STEPPER_CONTROL_H
+#ifndef SAMPLE_SWEEP_H
+#define SAMPLE_SWEEP_H
 #include <Arduino.h>
 #include <cstddef>
 
