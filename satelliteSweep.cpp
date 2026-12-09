@@ -8,12 +8,12 @@
 void runSatelliteSweep() {
   constexpr size_t MAX_POSITIONS = 102;
 
-  // Initialize Serial once
-  static bool serialStarted = false;
-  if (!serialStarted) {
+  // Initialize Serial on the first call.
+  static bool initialized = false;
+  if (!initialized) {
     Serial.begin(115200);
     Serial.println("Enter: startAz endAz peakEl seconds");
-    serialStarted = true;
+    initialized = true;
   }
 
   if (Serial.available() == 0) {
@@ -69,16 +69,10 @@ void runSatelliteSweep() {
       }
     }
 
-    // Control table.
+    // motorPos uses the configured pins and updates the motor step counts.
     motorPos(tableMotor, ROTATION_ANGLE(azimuthAngle[i]));
     // Control antenna.
     motorPos(antennaMotor, ROTATION_ANGLE(elevationAngle[i]));
-
-    // Sync both counters after each move.
-    tableMotor.currentPos = ROTATION_ANGLE(azimuthAngle[i]);
-    tableMotor.targetPos = tableMotor.currentPos;
-    antennaMotor.currentPos = ROTATION_ANGLE(elevationAngle[i]);
-    antennaMotor.targetPos = antennaMotor.currentPos;
 
     if (i == 0) {
       sweepStartMs = millis();
