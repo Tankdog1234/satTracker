@@ -15,26 +15,20 @@ void setup() {
 
 void loop() {
   //runSatelliteSweep();
-  /*
-  motorPos(tableMotor, ROTATION_ANGLE(1));
-  delay(500);
-  motorPos(tableMotor, ROTATION_ANGLE(0));
-  delay(500);
-  */
-  /*
-  motorPos(antennaMotor, ROTATION_ANGLE(1));
-  delay(500);
-  motorPos(antennaMotor, ROTATION_ANGLE(0));
-  delay(500);
-  */
-  for (int i = 0; i < azimuthSweepArraySize; i++) {
-    motorPos(tableMotor, ROTATION_ANGLE(azimuthSweepArray[i]));
-    motorPos(antennaMotor, ROTATION_ANGLE(elevationSweepArray[i]));
+
+  motorUpdate(tableMotor);
+  motorUpdate(antennaMotor);
+
+  if (tableMotor.active == false && tableMotor.currentPos == 0) {
+    motorPosNB(tableMotor, ROTATION_ANGLE(1), targetPeriod(ROTATION_ANGLE(1), 60));
   }
-  /*
-  for (int i = azimuthSweepArraySize; i > 0; i--) {
-    motorPos(tableMotor, ROTATION_ANGLE(azimuthSweepArray[i]));
-    motorPos(antennaMotor, ROTATION_ANGLE(elevationSweepArray[i]));
+  if (tableMotor.active == false && tableMotor.currentPos == ROTATION_ANGLE(1)) {
+    motorPosNB(tableMotor, ROTATION_ANGLE(0), targetPeriod(ROTATION_ANGLE(1), 60));
   }
-  */
+  if (antennaMotor.active == false && antennaMotor.currentPos == 0) {
+    motorPosNB(antennaMotor, ROTATION_ANGLE(0.5), targetPeriod(ROTATION_ANGLE(0.5), 30));
+  }
+  if (antennaMotor.active == false && antennaMotor.currentPos == ROTATION_ANGLE(0.5)) {
+    motorPosNB(antennaMotor, ROTATION_ANGLE(0), targetPeriod(ROTATION_ANGLE(0.5), 30));
+  }
 }
