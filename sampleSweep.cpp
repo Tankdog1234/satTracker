@@ -29,6 +29,7 @@ const float elevationSweepArray[] = {
   0.18    , 0.1638  , 0.1472  , 0.1302  , 0.1128  , 0.095   , 0.0768  , 0.0582  , 0.0392  , 0.0198  ,
   0
 };
+
 /*
 // Absolute value sweep
 const float elevationSweepArray[] = {
