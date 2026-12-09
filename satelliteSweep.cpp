@@ -106,54 +106,20 @@ void runSatelliteSweep() {
     return;
   }
 
-  const unsigned long sweepMs = lroundf(sweepSeconds * 1000.0f);
-  size_t segments = sweepMs / 2000UL;
-  if (segments > MAX_POSITIONS - 1) {
-    segments = MAX_POSITIONS - 1;
+  // stepperControl maps decreasing steps to CW. Keep the target unwrapped
+  // so the table continues in the selected direction across 0 degrees.
+  if (clockwise && endAz > startAz) {
+    endAz -= (endAz - startAz == 360.0f) ? 720.0f : 360.0f;
+  } else if (counterclockwise && endAz < startAz) {
+    endAz += (startAz - endAz == 360.0f) ? 720.0f : 360.0f;
   }
 
-  // ROTATION_ANGLE expects an angle in units of pi radians.
-  float azimuthAngle[MAX_POSITIONS];
-  float elevationAngle[MAX_POSITIONS];
-  unsigned long movementTimeMs[MAX_POSITIONS];
+  const unsigned long durationMs = lroundf(sweepSeconds * 1000.0f);
+  // Use roughly one-second segments and include the elevation peak at halfway.
+  const unsigned long segmentCount = 2 * ((durationMs + 1999UL) / 2000UL);
+  sweep = {SweepPhase::Positioning, startAz, endAz, peakEl, durationMs,
+           segmentCount, 0, 0, 0};
 
-  for (size_t i = 0; i <= segments; ++i) {
-    const float progress = static_cast<float>(i) / segments;
-    const float azDegrees = startAz + (endAz - startAz) * progress;
-    const float elDegrees = 4.0f * peakEl * progress * (1.0f - progress);
-
-    azimuthAngle[i] = azDegrees / 180.0f;
-    elevationAngle[i] = elDegrees / 180.0f;
-    movementTimeMs[i] = static_cast<unsigned long>(
-        static_cast<uint64_t>(sweepMs) * i / segments);
-  }
-
-  unsigned long sweepStartMs = 0;
-
-  for (size_t i = 0; i <= segments; ++i) {
-    if (i > 0) {
-      while (millis() - sweepStartMs < movementTimeMs[i]) {
-        delay(1);
-      }
-    }
-
-    // Control table.
-    motorPos(tableMotor, ROTATION_ANGLE(azimuthAngle[i]));
-    // Control antenna.
-    motorPos(antennaMotor, ROTATION_ANGLE(elevationAngle[i]));
-
-    // Sync both counters after each move.
-    tableMotor.currentPos = ROTATION_ANGLE(azimuthAngle[i]);
-    tableMotor.targetPos = tableMotor.currentPos;
-    antennaMotor.currentPos = ROTATION_ANGLE(elevationAngle[i]);
-    antennaMotor.targetPos = antennaMotor.currentPos;
-
-    if (i == 0) {
-      sweepStartMs = millis();
-    }
-
-    delay(2000);
-  }
-
-  Serial.println("Sweep complete. Enter: startAz endAz peakEl seconds");
+  motorPosNB(tableMotor, ROTATION_ANGLE(startAz / 180.0f), STEP_PERIOD);
+  motorPosNB(antennaMotor, 0, STEP_PERIOD);
 }
