@@ -31,7 +31,7 @@ void motorPos(MotorState& motor, int targetPosition, int targetPeriod) {
   motor.targetPos = targetPosition;
 
   int error = motor.targetPos - motor.currentPos;
-  if (error == 0) {
+  if (error == 0) { // Return if already at target position
     motor.active = false;
     return;
   }
@@ -39,7 +39,7 @@ void motorPos(MotorState& motor, int targetPosition, int targetPeriod) {
   motor.active = true;
   int pastDir = motor.currentDir;
 
-  if (error > 0) {
+  if (error > 0) { // Set appropriate rotation direction based on current position
     motor.currentDir = CCW;
   } else {
     motor.currentDir = CW;
@@ -72,11 +72,12 @@ void motorPos(MotorState& motor, int targetPosition, int targetPeriod) {
 
 // Starts a non-blocking absolute position move of a motor in steps
 void motorPosNB(MotorState& motor, int targetPosition, unsigned long targetPeriod) {
+  // Address edge case of target period being 0; default to STEP_PERIOD
   motor.period = (targetPeriod > 0) ? targetPeriod : STEP_PERIOD;
   motor.targetPos = targetPosition;
 
   int error = motor.targetPos - motor.currentPos;
-  if (error == 0) {
+  if (error == 0) { // Return if already at target position
     motor.remainingSteps = 0;
     motor.phase = IDLE;
     motor.active = false;
@@ -84,7 +85,7 @@ void motorPosNB(MotorState& motor, int targetPosition, unsigned long targetPerio
   }
 
   int pastDir = motor.currentDir;
-  if (error > 0) {
+  if (error > 0) { // Set appropriate rotation direction based on current position
     motor.currentDir = CCW;
     motor.remainingSteps = error;
   } else {
@@ -94,12 +95,13 @@ void motorPosNB(MotorState& motor, int targetPosition, unsigned long targetPerio
 
   digitalWrite(motor.dirPin, motor.currentDir);
   motor.active = true;
-  motor.lastEventUs = micros();
+  motor.lastEventUs = micros(); // Record the time of last update to motor
 
+  // Allow a direction change time to settle before starting the move
   if (pastDir != motor.currentDir) {
     motor.dirChanged = true;
     motor.phase = DIR_SETTLE;
-  } else {
+  } else { // Otherwise start the move
     motor.dirChanged = false;
     motor.phase = PULSE_HIGH;
     digitalWrite(motor.pulPin, HIGH);
@@ -137,16 +139,17 @@ void motorUpdate(MotorState& motor) {
         }
         motor.remainingSteps -= 1;
 
+        // Update motor phase to IDLE if remainingSteps is now 0
         if (motor.remainingSteps <= 0) {
           motor.phase = IDLE;
           motor.active = false;
-        } else {
+        } else { // Otherwise generate the low pulse
           motor.phase = PULSE_LOW;
         }
       }
       break;
 
-    case PULSE_LOW: { // Low pulse is the target period - high pulse duration
+    case PULSE_LOW: { // Low pulse is the motor's total step period - high pulse duration
       unsigned long lowDuration = (motor.period > PULSE_DURATION) ? (motor.period - PULSE_DURATION) : 0;
       if (now - motor.lastEventUs >= lowDuration) {
         motor.lastEventUs = now;
@@ -156,7 +159,7 @@ void motorUpdate(MotorState& motor) {
       break;
     }
 
-    case IDLE:
+    case IDLE: // Idle case drops straight down into the default case
     default:
       motor.active = false;
       break;

@@ -8,7 +8,6 @@
 #define MICROSTEP_FACTOR 16
 #define STEPS_PER_REV ((float)(200 * MICROSTEP_FACTOR * GEAR_DRIVEN) / GEAR_DRIVER)
 #define TARGET_RPM 1
-#define MAX_MOTOR_RPM (300.0 * STEPS_PER_REV / 60.0) // 300 RPM expressed in motor step frequency
 #define PULSE_DURATION 5 // 5 microsecond pulse width for TB6600 optocouplers
 #define STEP_PERIOD (unsigned long)(1000000.0 / ((TARGET_RPM * STEPS_PER_REV) / 60)) // Period for pulses expressed in microseconds
 // Returns number of steps for given rotation angle, in pi radians
